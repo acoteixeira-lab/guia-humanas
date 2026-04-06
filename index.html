@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="description" content="Material interativo de revisão para Ciências Humanas — Prof. Ana Cecilia Teixeira">
+<meta name="theme-color" content="#0a0a14">
+<title>Guia de Sobrevivência | Ciências Humanas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a14;
+    --surface: #13131f;
+    --surface2: #1a1a2e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f0f8;
+    --text2: #9090b0;
+    --text3: #5a5a78;
+    --accent: #7c5cfc;
+    --accent2: #a07dff;
+    --accent-glow: rgba(124,92,252,0.18);
+    --orange: #f97316;
+    --orange-bg: rgba(249,115,22,0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --yellow: #eab308;
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --gold: #c9a84c;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+  @keyframes ping { 0% { transform:scale(1); opacity:0.7; } 100% { transform:scale(1.8); opacity:0; } }
+  @keyframes pop { 0% { transform:scale(0.8); opacity:0; } 70% { transform:scale(1.05); } 100% { transform:scale(1); opacity:1; } }
+  @keyframes flipIn { 0% { transform:rotateY(90deg); opacity:0; } 100% { transform:rotateY(0); opacity:1; } }
+  .shake { animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+  .slide-up { animation: slideUp 0.3s ease both; }
+
+  /* HEADER */
+  .header { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:rgba(10,10,20,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+  .header-left { display:flex; align-items:center; gap:10px; }
+  .back-btn { width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text2); transition:all 0.2s; font-size:16px; }
+  .back-btn:hover { background:var(--surface2); color:var(--text); }
+  .header h1 { font-family:var(--font-display); font-size:15px; font-weight:700; }
+  .xp-badge { display:flex; align-items:center; gap:6px; background:rgba(234,179,8,0.12); border:1px solid rgba(234,179,8,0.25); padding:5px 12px; border-radius:99px; font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--yellow); }
+
+  /* HOME */
+  #home { align-items:center; padding:40px 24px 100px; background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,92,252,0.12) 0%, transparent 70%); }
+  .home-icon { width:80px; height:80px; background:linear-gradient(135deg, var(--accent), #b06cfc); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:36px; margin-bottom:28px; box-shadow:0 0 40px rgba(124,92,252,0.3); transform:rotate(3deg); }
+  .home-title { font-family:var(--font-display); font-size:30px; font-weight:800; text-align:center; line-height:1.2; margin-bottom:10px; }
+  .home-title em { font-style:normal; color:var(--accent2); }
+  .home-sub { text-align:center; color:var(--text2); font-size:14px; max-width:300px; margin-bottom:32px; line-height:1.7; }
+  .feature-card { width:100%; max-width:360px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:10px; display:flex; align-items:flex-start; gap:14px; }
+  .feature-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .feature-text h3 { font-size:14px; font-weight:500; margin-bottom:3px; }
+  .feature-text p { font-size:12px; color:var(--text2); line-height:1.5; }
+  .home-quote { width:100%; max-width:360px; background:var(--accent-glow); border:1px solid rgba(124,92,252,0.2); border-radius:var(--radius); padding:16px 18px; text-align:center; font-style:italic; font-size:13px; color:var(--accent2); line-height:1.7; margin:8px 0 28px; }
+  .btn-primary { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:360px; background:var(--accent); color:white; font-family:var(--font-display); font-size:15px; font-weight:700; padding:16px; border-radius:var(--radius); border:none; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 24px rgba(124,92,252,0.35); }
+  .btn-primary:hover { background:var(--accent2); transform:translateY(-1px); }
+  .btn-primary:active { transform:scale(0.97); }
+
+  /* HUB */
+  #hub .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .progress-bar-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px; }
+  .progress-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:10px; }
+  .progress-label strong { color:var(--text); font-family:var(--font-display); }
+  .progress-track { height:6px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg, var(--accent), var(--accent2)); border-radius:99px; transition:width 0.6s cubic-bezier(.34,1.56,.64,1); }
+  .sim-banner { background:linear-gradient(135deg, rgba(34,197,94,0.12), rgba(20,184,166,0.08)); border:1px solid rgba(34,197,94,0.2); border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:all 0.2s; margin-bottom:12px; }
+  .sim-banner:hover { border-color:rgba(34,197,94,0.4); transform:translateY(-1px); }
+  .sim-banner:active { transform:scale(0.98); }
+  .sim-banner h3 { font-family:var(--font-display); font-size:14px; color:#4ade80; font-weight:700; margin-bottom:3px; }
+  .sim-banner p { font-size:12px; color:var(--text2); }
+  .games-banner { background:linear-gradient(135deg, rgba(201,168,76,0.12), rgba(234,179,8,0.06)); border:1px solid rgba(201,168,76,0.2); border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:all 0.2s; margin-bottom:22px; }
+  .games-banner:hover { border-color:rgba(201,168,76,0.4); transform:translateY(-1px); }
+  .games-banner:active { transform:scale(0.98); }
+  .games-banner h3 { font-family:var(--font-display); font-size:14px; color:var(--gold); font-weight:700; margin-bottom:3px; }
+  .games-banner p { font-size:12px; color:var(--text2); }
+  .section-label { font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:12px; padding-left:2px; }
+  .module-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden; }
+  .module-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--mod-color, var(--accent)); opacity:0; transition:opacity 0.25s; }
+  .module-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+  .module-card:hover::before { opacity:1; }
+  .module-card:active { transform:scale(0.98); }
+  .module-card.locked { opacity:0.45; cursor:not-allowed; pointer-events:none; }
+  .module-inner { display:flex; align-items:center; gap:14px; }
+  .module-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .module-meta { flex:1; min-width:0; }
+  .module-meta h3 { font-family:var(--font-display); font-size:14px; font-weight:700; line-height:1.3; }
+  .module-meta p { font-size:12px; color:var(--text2); margin-top:3px; line-height:1.4; }
+  .module-check { font-size:18px; color:var(--green); flex-shrink:0; }
+
+  /* THEORY */
+  #theory .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:110px; }
+  .theory-header { display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px; }
+  .theory-header-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .theory-header small { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); }
+  .theory-header h2 { font-family:var(--font-display); font-size:16px; font-weight:700; line-height:1.3; }
+  .accordion { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:10px; overflow:hidden; }
+  .accordion-btn { width:100%; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; background:none; border:none; color:var(--text); font-family:var(--font-body); font-size:14px; font-weight:500; cursor:pointer; text-align:left; transition:background 0.2s; gap:12px; }
+  .accordion-btn:hover { background:rgba(255,255,255,0.04); }
+  .accordion-chevron { font-size:14px; color:var(--text3); transition:transform 0.3s; flex-shrink:0; }
+  .accordion.open .accordion-chevron { transform:rotate(180deg); }
+  .accordion-body { max-height:0; overflow:hidden; transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1); border-top:1px solid transparent; }
+  .accordion.open .accordion-body { max-height:900px; border-top-color:var(--border); }
+  .accordion-inner { padding:18px; font-size:14px; color:#c0c0d8; line-height:1.75; }
+  .accordion-inner strong { color:var(--text); font-weight:500; }
+  .accordion-inner ul { padding-left:18px; }
+  .accordion-inner li { margin-bottom:6px; }
+  .accordion-inner p { margin-bottom:8px; }
+  .card-sparta { background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius-sm); padding:12px 14px; margin:8px 0; }
+  .card-sparta strong { color:#f87171; display:block; margin-bottom:4px; }
+  .card-athens { background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:var(--radius-sm); padding:12px 14px; margin:8px 0; }
+  .card-athens strong { color:#60a5fa; display:block; margin-bottom:4px; }
+  .formula-box { background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.2); border-radius:var(--radius-sm); padding:14px 16px; margin:10px 0; }
+  .formula-box strong { color:#4ade80; display:block; margin-bottom:8px; font-family:var(--font-display); }
+  .formula-tip { color:#fbbf24; font-size:13px; margin-top:8px; }
+  .quiz-cta { position:fixed; bottom:0; left:0; width:100%; padding:16px 20px 24px; background:linear-gradient(to top, var(--bg) 70%, transparent); z-index:40; }
+  .quiz-cta .inner { max-width:480px; margin:0 auto; }
+  .btn-quiz { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font-family:var(--font-display); font-size:15px; font-weight:700; padding:15px; border-radius:var(--radius); border:none; cursor:pointer; transition:all 0.2s; color:white; }
+  .btn-quiz:hover { filter:brightness(1.1); transform:translateY(-1px); }
+  .btn-quiz:active { transform:scale(0.97); }
+
+  /* QUIZ */
+  #quiz .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:120px; }
+  .quiz-progress { display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text2); margin-bottom:22px; padding:0 2px; }
+  .quiz-dots { display:flex; gap:5px; align-items:center; }
+  .quiz-dot { height:5px; border-radius:99px; background:var(--surface2); transition:all 0.4s cubic-bezier(.34,1.56,.64,1); }
+  .quiz-dot.done { background:var(--accent2); }
+  .quiz-dot.active { background:var(--accent); width:20px !important; }
+  .question-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px 20px; margin-bottom:20px; font-size:16px; font-weight:400; line-height:1.6; color:var(--text); }
+  .option-btn { width:100%; text-align:left; padding:14px 16px; border-radius:var(--radius-sm); background:var(--surface); border:1.5px solid var(--border); color:var(--text2); font-family:var(--font-body); font-size:14px; cursor:pointer; transition:all 0.2s; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .option-btn:hover:not(:disabled) { border-color:var(--border2); color:var(--text); background:var(--surface2); }
+  .option-btn:disabled { cursor:default; }
+  .option-btn.correct { background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.4); color:#86efac; }
+  .option-btn.wrong { background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.4); color:#fca5a5; }
+  .option-btn.faded { opacity:0.3; }
+  .option-radio { width:18px; height:18px; border-radius:50%; border:1.5px solid var(--border2); flex-shrink:0; }
+  .feedback-box { border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:16px; display:flex; gap:12px; animation:slideUp 0.3s ease; }
+  .feedback-box.success { background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); }
+  .feedback-box.fail { background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.2); }
+  .feedback-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .feedback-title { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .feedback-box.success .feedback-title { color:#4ade80; }
+  .feedback-box.fail .feedback-title { color:#fb923c; }
+  .feedback-text { font-size:13px; color:#a0a0c0; line-height:1.6; }
+  .btn-next { width:100%; padding:15px; border-radius:var(--radius); border:none; font-family:var(--font-display); font-size:15px; font-weight:700; color:white; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+  .btn-next:hover { filter:brightness(1.1); }
+  .btn-next:active { transform:scale(0.97); }
+
+  /* SIMULATOR */
+  #simulator .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:60px; }
+  .sim-card { background:var(--surface); border:1px solid rgba(34,197,94,0.15); border-radius:var(--radius); padding:22px; margin-top:16px; }
+  .sim-card h2 { font-family:var(--font-display); font-size:18px; font-weight:700; color:#4ade80; margin-bottom:6px; }
+  .sim-card p { font-size:13px; color:var(--text2); margin-bottom:22px; line-height:1.6; }
+  .sim-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); margin-bottom:6px; display:block; }
+  .sim-input-wrap { position:relative; margin-bottom:18px; }
+  .sim-input-wrap input { width:100%; background:var(--bg); border:1.5px solid var(--border2); border-radius:var(--radius-sm); padding:12px 50px 12px 14px; color:var(--text); font-size:15px; font-family:var(--font-body); transition:border-color 0.2s; outline:none; }
+  .sim-input-wrap input:focus { border-color:var(--accent); }
+  .sim-input-wrap .unit { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:13px; font-weight:500; pointer-events:none; }
+  .sim-input-wrap .prefix { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:13px; pointer-events:none; }
+  .sim-input-wrap input.with-prefix { padding-left:30px; }
+  .sim-result { background:var(--bg); border:1px solid var(--border2); border-radius:var(--radius-sm); padding:16px; margin-top:6px; animation:pop 0.35s ease; }
+  .sim-steps { font-family:'Courier New', monospace; font-size:13px; color:#6060a0; margin-bottom:10px; }
+  .sim-steps span { display:block; line-height:2; }
+  .sim-steps .step-highlight { color:#fbbf24; }
+  .sim-answer { font-family:var(--font-display); font-size:26px; font-weight:800; color:white; padding-top:10px; border-top:1px solid var(--border); }
+  .sim-answer small { font-size:13px; color:var(--text2); font-weight:400; font-family:var(--font-body); display:block; margin-bottom:4px; }
+
+  /* COMPLETE */
+  #complete { align-items:center; justify-content:center; padding:40px 24px 100px; }
+  .trophy-wrap { position:relative; width:90px; height:90px; display:flex; align-items:center; justify-content:center; margin-bottom:24px; }
+  .trophy-bg { width:90px; height:90px; background:rgba(234,179,8,0.15); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; }
+  .trophy-ring { position:absolute; inset:0; border-radius:50%; border:2px solid rgba(234,179,8,0.3); animation:ping 1.5s ease-out infinite; }
+  .complete-title { font-family:var(--font-display); font-size:28px; font-weight:800; margin-bottom:8px; }
+  .complete-sub { color:var(--text2); font-size:15px; margin-bottom:32px; }
+  .video-card { width:100%; max-width:360px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:20px; }
+  .video-card h3 { font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); display:flex; align-items:center; gap:6px; margin-bottom:14px; }
+  .video-link { display:flex; align-items:center; justify-content:space-between; background:var(--surface2); border-radius:var(--radius-sm); padding:12px 14px; color:var(--text); text-decoration:none; font-size:13px; transition:all 0.2s; gap:10px; }
+  .video-link:hover { background:rgba(255,255,255,0.08); }
+  .video-link span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .btn-secondary { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:360px; background:var(--surface); border:1px solid var(--border2); color:var(--text); font-family:var(--font-display); font-size:14px; font-weight:700; padding:14px; border-radius:var(--radius); cursor:pointer; transition:all 0.2s; }
+  .btn-secondary:hover { background:var(--surface2); }
+  .btn-secondary:active { transform:scale(0.97); }
+
+  /* GAMES HUB */
+  #games-hub .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .game-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden; }
+  .game-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--game-color, var(--gold)); opacity:0; transition:opacity 0.25s; }
+  .game-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+  .game-card:hover::before { opacity:1; }
+  .game-card:active { transform:scale(0.98); }
+  .game-card-inner { display:flex; align-items:center; gap:14px; }
+  .game-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .game-meta h3 { font-family:var(--font-display); font-size:14px; font-weight:700; line-height:1.3; }
+  .game-meta p { font-size:12px; color:var(--text2); margin-top:3px; line-height:1.4; }
+  .game-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; margin-top:6px; display:inline-block; }
+
+  /* ── GAME 1: V/F ── */
+  #game-vf .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .vf-statement { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px 20px; margin-bottom:20px; font-size:16px; line-height:1.65; color:var(--text); }
+  .vf-topic { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:10px; }
+  .vf-btns { display:flex; gap:12px; margin-bottom:16px; }
+  .vf-btn { flex:1; padding:15px; border-radius:var(--radius-sm); border:2px solid; font-family:var(--font-display); font-size:15px; font-weight:700; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .vf-btn.true-btn { background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.3); color:#4ade80; }
+  .vf-btn.true-btn:hover { background:rgba(34,197,94,0.2); border-color:rgba(34,197,94,0.6); }
+  .vf-btn.false-btn { background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.3); color:#f87171; }
+  .vf-btn.false-btn:hover { background:rgba(239,68,68,0.2); border-color:rgba(239,68,68,0.6); }
+  .vf-btn:disabled { cursor:default; }
+  .vf-score { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px 20px; text-align:center; }
+  .vf-score-num { font-family:var(--font-display); font-size:52px; font-weight:800; line-height:1; margin:12px 0 4px; }
+  .vf-score-label { font-size:13px; color:var(--text2); }
+
+  /* ── GAME 2: MEMÓRIA ── */
+  #game-memory .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .memory-stats { display:flex; gap:10px; margin-bottom:16px; }
+  .memory-stat { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; text-align:center; }
+  .memory-stat-num { font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--gold); }
+  .memory-stat-label { font-size:11px; color:var(--text3); margin-top:2px; }
+  .memory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .mem-card { aspect-ratio:3/4; border-radius:var(--radius-sm); cursor:pointer; transition:transform 0.2s; perspective:600px; }
+  .mem-card:active { transform:scale(0.95); }
+  .mem-card-inner { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform 0.4s; border-radius:var(--radius-sm); }
+  .mem-card.flipped .mem-card-inner { transform:rotateY(180deg); }
+  .mem-card.matched .mem-card-inner { transform:rotateY(180deg); }
+  .mem-card-front, .mem-card-back { position:absolute; inset:0; backface-visibility:hidden; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; padding:6px; text-align:center; }
+  .mem-card-front { background:var(--surface2); border:1.5px solid var(--border2); font-size:22px; }
+  .mem-card-back { background:var(--surface); border:1.5px solid var(--border); transform:rotateY(180deg); font-size:10px; line-height:1.3; color:var(--text2); }
+  .mem-card.matched .mem-card-back { border-color:rgba(34,197,94,0.5); background:rgba(34,197,94,0.08); color:#86efac; }
+  .mem-card-back.concept { font-size:11px; font-weight:700; color:var(--gold); font-family:var(--font-display); }
+
+  /* ── GAME 3: ORDEM ── */
+  #game-order .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .order-phase-btn { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; text-align:left; color:var(--text); font-family:var(--font-body); font-size:14px; font-weight:500; cursor:pointer; margin-bottom:8px; transition:all 0.2s; display:flex; align-items:center; gap:12px; }
+  .order-phase-btn:hover { background:var(--surface2); border-color:var(--border2); }
+  .order-phase-btn .phase-emoji { font-size:20px; }
+  .drop-zone { min-height:52px; background:var(--surface); border:2px dashed rgba(255,255,255,0.15); border-radius:var(--radius-sm); display:flex; align-items:center; padding:10px 14px; gap:10px; margin-bottom:8px; transition:all 0.2s; }
+  .drop-zone.drag-over { background:rgba(124,92,252,0.1); border-color:var(--accent); }
+  .drop-zone.has-item { border-style:solid; border-color:var(--border2); }
+  .drop-num { width:24px; height:24px; border-radius:50%; background:rgba(201,168,76,0.15); color:var(--gold); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .drop-placeholder { font-size:13px; color:var(--text3); }
+  .drag-pool { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .drag-item { display:inline-flex; align-items:center; padding:10px 14px; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius-sm); font-size:13px; color:var(--text); cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; transition:all 0.15s; }
+  .drag-item:active { cursor:grabbing; transform:scale(1.04); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+  .drag-item.dragging { opacity:0.5; }
+  .order-feedback { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; text-align:center; animation:slideUp 0.3s ease; }
+  .order-correct-list { text-align:left; margin:14px 0; }
+  .order-correct-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; color:var(--text2); }
+  .order-correct-item:last-child { border-bottom:none; }
+  .order-correct-item strong { color:var(--gold); font-family:var(--font-display); }
+
+  /* ── GAME 4: QUEM SOU EU ── */
+  #game-who .content { padding:16px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+  .clue-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; display:flex; align-items:flex-start; gap:10px; animation:slideUp 0.3s ease both; }
+  .clue-bullet { color:var(--accent2); font-size:14px; flex-shrink:0; margin-top:1px; }
+  .clue-text { font-size:14px; color:var(--text2); line-height:1.5; }
+  .who-opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+  .who-opt { padding:13px 10px; border-radius:var(--radius-sm); background:var(--surface); border:1.5px solid var(--border); color:var(--text2); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .who-opt:hover:not(:disabled) { background:var(--surface2); border-color:var(--border2); color:var(--text); }
+  .who-opt.correct { background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.4); color:#86efac; }
+  .who-opt.wrong { background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.4); color:#fca5a5; }
+  .who-opt.faded { opacity:0.3; }
+  .who-opt:disabled { cursor:default; }
+
+  /* FOOTER */
+  footer { position:fixed; bottom:0; left:0; width:100%; text-align:center; padding:10px 16px 14px; background:rgba(10,10,20,0.92); backdrop-filter:blur(12px); border-top:1px solid var(--border); font-size:11px; color:var(--text3); line-height:1.6; z-index:30; }
+  footer strong { color:var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="home" class="screen active">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:44px 24px 100px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(124,92,252,0.14) 0%,transparent 65%)">
+    <div class="home-icon">📚</div>
+    <h1 class="home-title">Guia de <em>Sobrevivência</em></h1>
+    <p class="home-sub">Material interativo de revisão para <strong style="color:var(--text)">Ciências Humanas</strong></p>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(59,130,246,0.12)">📖</div><div class="feature-text"><h3>Resumos de Bolso</h3><p>Teoria em abas dinâmicas — sem textões, sem enrolação.</p></div></div>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(249,115,22,0.12)">⚔️</div><div class="feature-text"><h3>Quizzes Valendo XP</h3><p>Questões estilo prova com feedback e explicação na hora.</p></div></div>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(201,168,76,0.12)">🎮</div><div class="feature-text"><h3>Sala de Jogos</h3><p>4 jogos interativos: Memória, V/F, Ordem e Quem Sou Eu.</p></div></div>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(34,197,94,0.12)">🧮</div><div class="feature-text"><h3>Simulador Cartográfico</h3><p>Domine o cálculo D = d × E sem sofrimento.</p></div></div>
+    <div class="home-quote">"Respire fundo e faça tudo no seu ritmo. Você tem todo o potencial para arrasar. Vamos revisar?" 🚀</div>
+    <button class="btn-primary" onclick="goTo('hub')">Começar Revisão →</button>
+  </div>
+</div>
+
+<!-- ===== HUB ===== -->
+<div id="hub" class="screen">
+  <div class="header">
+    <div class="header-left"><h1>Hub de Estudos</h1></div>
+    <div class="xp-badge"><span>⚡</span><span id="xp-display">0 XP</span></div>
+  </div>
+  <div class="content">
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>Progresso geral</span><strong id="progress-text">0 / 3 módulos</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="sim-banner" onclick="goTo('simulator')">
+      <div><h3>🧮 Simulador Cartográfico</h3><p>Treine a matemática das escalas (D = d × E)</p></div>
+      <span style="font-size:18px;color:#4ade80">›</span>
+    </div>
+    <div class="games-banner" onclick="goTo('games-hub')">
+      <div><h3>🎮 Sala de Jogos</h3><p>4 jogos interativos para revisar brincando</p></div>
+      <span style="font-size:18px;color:var(--gold)">›</span>
+    </div>
+    <p class="section-label">Módulos da prova</p>
+    <div id="modules-list"></div>
+  </div>
+</div>
+
+<!-- ===== THEORY ===== -->
+<div id="theory" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('hub')">‹</button><h1 id="theory-title"></h1></div>
+    <div class="xp-badge"><span>⚡</span><span id="xp-display2">0 XP</span></div>
+  </div>
+  <div class="content">
+    <div class="theory-header">
+      <div class="theory-header-icon" id="theory-icon"></div>
+      <div><small>Arquivo Confidencial</small><h2 id="theory-subtitle"></h2></div>
+    </div>
+    <div id="theory-accordions"></div>
+  </div>
+  <div class="quiz-cta"><div class="inner"><button class="btn-quiz" id="btn-start-quiz" onclick="startQuiz()">Modo Treino (Valendo XP) ⚔️</button></div></div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quiz" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('theory')">‹</button><h1>Modo Treino</h1></div>
+    <div class="xp-badge"><span>⚡</span><span id="xp-display3">0 XP</span></div>
+  </div>
+  <div class="content">
+    <div class="quiz-progress"><span id="quiz-count"></span><div class="quiz-dots" id="quiz-dots"></div></div>
+    <div class="question-card" id="question-text"></div>
+    <div id="options-list"></div>
+    <div id="feedback-area"></div>
+    <button class="btn-next" id="btn-next" style="display:none" onclick="nextQuestion()"></button>
+  </div>
+</div>
+
+<!-- ===== SIMULATOR ===== -->
+<div id="simulator" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('hub')">‹</button><h1>Simulador de Escala</h1></div>
+  </div>
+  <div class="content">
+    <div class="sim-card">
+      <h2>Descubra a Distância Real</h2>
+      <p>Preencha os dois campos e veja o cálculo completo passo a passo. A fórmula é <strong style="color:var(--text)">D = d × E</strong>.</p>
+      <label class="sim-label">Distância no mapa (cm)</label>
+      <div class="sim-input-wrap"><input type="number" id="sim-d" placeholder="Ex: 5" oninput="calcSim()"/><span class="unit">cm</span></div>
+      <label class="sim-label">Denominador da escala</label>
+      <div class="sim-input-wrap"><span class="prefix">1:</span><input type="number" id="sim-e" placeholder="Ex: 500000" class="with-prefix" oninput="calcSim()"/></div>
+      <div id="sim-result" style="display:none" class="sim-result">
+        <div class="sim-steps" id="sim-steps"></div>
+        <div class="sim-answer"><small>Resultado</small><span id="sim-answer-val"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COMPLETE ===== -->
+<div id="complete" class="screen" style="background:radial-gradient(ellipse 60% 40% at 50% 20%,rgba(234,179,8,0.08) 0%,transparent 60%)">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px 100px;text-align:center">
+    <div class="trophy-wrap"><div class="trophy-bg">🏆</div><div class="trophy-ring"></div></div>
+    <h2 class="complete-title">Missão Cumprida!</h2>
+    <p class="complete-sub">Seu cérebro acabou de ganhar um upgrade.</p>
+    <div class="video-card" id="video-card" style="display:none"><h3>▶️ Aprofundamento Rápido</h3><div id="video-links"></div></div>
+    <button class="btn-secondary" onclick="goTo('hub')">← Voltar à Central</button>
+  </div>
+</div>
+
+<!-- ===== GAMES HUB ===== -->
+<div id="games-hub" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('hub')">‹</button><h1>Sala de Jogos</h1></div>
+  </div>
+  <div class="content">
+    <p style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6">4 jogos para revisar o conteúdo de um jeito diferente. Sem pressão — explore à vontade!</p>
+
+    <div class="game-card" style="--game-color:#f87171" onclick="goTo('game-vf');initVF()">
+      <div class="game-card-inner">
+        <div class="game-icon" style="background:rgba(239,68,68,0.12)">✅</div>
+        <div class="game-meta">
+          <h3>Verdadeiro ou Falso</h3>
+          <p>10 afirmações sobre os povos da Antiguidade.</p>
+          <span class="game-badge" style="background:rgba(239,68,68,0.12);color:#f87171">10 questões</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-card" style="--game-color:var(--gold)" onclick="goTo('game-memory');initMemory()">
+      <div class="game-card-inner">
+        <div class="game-icon" style="background:rgba(201,168,76,0.12)">🃏</div>
+        <div class="game-meta">
+          <h3>Jogo da Memória</h3>
+          <p>12 pares: conceito ↔ definição. Encontre todos!</p>
+          <span class="game-badge" style="background:rgba(201,168,76,0.12);color:var(--gold)">12 pares</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-card" style="--game-color:var(--accent2)" onclick="goTo('game-order');initOrder()">
+      <div class="game-card-inner">
+        <div class="game-icon" style="background:rgba(124,92,252,0.12)">📋</div>
+        <div class="game-meta">
+          <h3>Ordem Cronológica</h3>
+          <p>Arraste os eventos para a sequência correta.</p>
+          <span class="game-badge" style="background:rgba(124,92,252,0.12);color:var(--accent2)">5 fases</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-card" style="--game-color:#818cf8" onclick="goTo('game-who');initWho()">
+      <div class="game-card-inner">
+        <div class="game-icon" style="background:rgba(129,140,248,0.12)">🔍</div>
+        <div class="game-meta">
+          <h3>Quem Sou Eu?</h3>
+          <p>Leia as pistas e descubra o personagem ou civilização.</p>
+          <span class="game-badge" style="background:rgba(129,140,248,0.12);color:#818cf8">10 rodadas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 1: V/F ===== -->
+<div id="game-vf" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('games-hub')">‹</button><h1>Verdadeiro ou Falso</h1></div>
+    <div class="xp-badge"><span>⚡</span><span id="xp-display4">0 XP</span></div>
+  </div>
+  <div class="content" id="vf-content"></div>
+</div>
+
+<!-- ===== GAME 2: MEMÓRIA ===== -->
+<div id="game-memory" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('games-hub')">‹</button><h1>Jogo da Memória</h1></div>
+  </div>
+  <div class="content" id="memory-content"></div>
+</div>
+
+<!-- ===== GAME 3: ORDEM ===== -->
+<div id="game-order" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" id="order-back-btn" onclick="orderBack()">‹</button><h1 id="order-title">Ordem Cronológica</h1></div>
+  </div>
+  <div class="content" id="order-content"></div>
+</div>
+
+<!-- ===== GAME 4: QUEM SOU EU ===== -->
+<div id="game-who" class="screen">
+  <div class="header">
+    <div class="header-left"><button class="back-btn" onclick="goTo('games-hub')">‹</button><h1>Quem Sou Eu?</h1></div>
+    <div class="xp-badge"><span>⚡</span><span id="xp-display5">0 XP</span></div>
+  </div>
+  <div class="content" id="who-content"></div>
+</div>
+
+<footer>Produzido com ❤️ por <strong>Prof. Ana Cecilia Teixeira</strong> · Alagoinhas/BA · 2026</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA — STUDY MODULES
+// ═══════════════════════════════════════════════
+const modules = [
+  {
+    id:1, title:"Mestres do Oriente & África", emoji:"🗺️", color:"#f97316", bgColor:"rgba(249,115,22,0.12)",
+    desc:"Do Código de Hamurábi aos Faraós Negros de Cuxe.",
+    theory:[
+      { title:"Mesopotâmia: A Terra Entre Rios", html:`<p>Localizada entre os rios <strong>Tigre e Eufrates</strong>, formava a chamada "Sociedade Hidráulica".</p><ul><li><strong>Política:</strong> Descentralizada. Cidades-Estado independentes (ex: Ur, Babilônia).</li><li><strong>Código de Hamurábi:</strong> Primeiro conjunto de leis escritas. Baseado na <strong>Lei de Talião</strong> ("Olho por olho, dente por dente").</li><li><strong>Cultura:</strong> Politeístas. Templos chamados <strong>Zigurates</strong> e escrita <strong>Cuneiforme</strong>.</li></ul>` },
+      { title:"Egito Antigo: A Dádiva do Nilo", html:`<p>Dependente das cheias do Rio Nilo para fertilizar a terra com húmus.</p><ul><li><strong>Política (Teocracia):</strong> O Faraó era rei e deus vivo. Religião e Estado eram a mesma coisa.</li><li><strong>Sociedade Rígida:</strong> Escribas eram valorizados por dominarem os hieróglifos.</li><li><strong>Religião:</strong> Politeístas e obcecados pela vida após a morte (Mumificação e Tribunal de Osíris).</li></ul>` },
+      { title:"Hebreus e Fenícios", html:`<ul><li><strong>Hebreus:</strong> Legado do <strong>Monoteísmo Ético</strong> (um único Deus). História registrada na <strong>Torá</strong>. Diáspora = grande dispersão.</li><li><strong>Fenícios:</strong> Prensados entre montanhas e mar (Líbano), dominaram o comércio marítimo (<strong>Talassocracia</strong>). Criaram o <strong>Alfabeto Fonético</strong> de 22 sinais.</li></ul>` },
+      { title:"Persas e o Império de Cuxe", html:`<ul><li><strong>Persas:</strong> Dario I dividiu o território em <strong>Satrapias</strong>. Criaram a Estrada Real e a moeda Dárico. Religião: Zoroastrismo.</li><li><strong>Cuxe (África):</strong> Ao sul do Egito (Núbia). Potência do ferro. Rainhas poderosas: <strong>Candaces</strong>. Pirâmides de Meroé.</li></ul>` }
+    ],
+    quizzes:[
+      {q:"Qual o princípio por trás do Código de Hamurábi (Lei de Talião)?",opts:["Perdão incondicional","Punição proporcional ao dano","Igualdade social total"],ans:1,exp:"A Lei de Talião ('olho por olho') buscava evitar vinganças desproporcionais, garantindo que o castigo fosse equivalente ao crime."},
+      {q:"Como o Egito Antigo justificava o poder absoluto de seus governantes?",opts:["Através da Teocracia","Pela Democracia direta","Pelo Ostracismo militar"],ans:0,exp:"Na Teocracia, o governante (Faraó) é considerado a própria divindade ou seu representante direto."},
+      {q:"A civilização fenícia destacou-se na Antiguidade por:",opts:["Militarismo terrestre","Agricultura de larga escala","Comércio marítimo e Alfabeto"],ans:2,exp:"Eles eram uma Talassocracia (poder marítimo) e criaram o alfabeto fonético para facilitar contratos comerciais."},
+      {q:"O rei persa Dario I dividiu seu imenso império. O nome dessas divisões era:",opts:["Zigurates","Pólis","Satrapias"],ans:2,exp:"As Satrapias eram províncias governadas por Sátrapas (governadores de confiança do rei)."},
+      {q:"Sobre o Império africano de Cuxe, é correto afirmar que:",opts:["Eram povos nômades sem construção civil.","Possuíam intenso comércio e rainhas poderosas (Candaces).","Nunca tiveram contato com o Egito."],ans:1,exp:"Cuxe (ou Núbia) foi um império riquíssimo, com pirâmides próprias (Meroé) e forte liderança feminina."}
+    ],
+    videos:[{title:"Resumo Animado: Egito e Mesopotâmia",url:"https://www.youtube.com/watch?v=qQNuSRp4XqM"}]
+  },
+  {
+    id:2, title:"O Berço do Ocidente: Grécia", emoji:"🏛️", color:"#3b82f6", bgColor:"rgba(59,130,246,0.12)",
+    desc:"Esparta, Atenas, Filosofia e a invenção da Democracia.",
+    theory:[
+      { title:"Formação e Geografia", html:`<p>O relevo montanhoso da Península Balcânica impediu a unificação, levando à formação das <strong>Pólis (Cidades-Estado)</strong> independentes.</p><p>Períodos: Pré-Homérico → Homérico → Arcaico → Clássico → Helenístico.</p>` },
+      { title:"COMPARAÇÃO: Esparta × Atenas", html:`<div class="card-sparta"><strong>🛡️ Esparta (Militarismo)</strong>Fundada pelos Dórios. Trabalho pesado com os <strong>Hilotas</strong>. Educação militar, <strong>Laconismo</strong>. Governo: Diarquia (2 reis).</div><div class="card-athens"><strong>🏛️ Atenas (Democracia)</strong>Fundada pelos Jônios. <strong>Democracia Direta</strong> mas EXCLUDENTE: só votavam homens livres nativos. Mulheres, metecos e escravos excluídos. <strong>Ostracismo</strong> para exilar figuras perigosas.</div>` },
+      { title:"Guerras e Helenismo", html:`<ul><li><strong>Guerras Médicas:</strong> Gregos unidos vs Persas. Grécia vence.</li><li><strong>Guerra do Peloponeso:</strong> Atenas vs Esparta. Esparta vence mas toda a Grécia entra em crise.</li><li><strong>Helenismo:</strong> Alexandre o Grande domina a Grécia e expande para o Oriente. Cultura Grega + Oriental = <strong>Cultura Helenística</strong>.</li></ul>` },
+      { title:"Cultura e Filosofia", html:`<p>Substituíram a mitologia pela <strong>razão e lógica</strong> — Sócrates, Platão, Aristóteles. Deuses <strong>antropomórficos</strong>. Criaram as Olimpíadas e o Teatro.</p>` }
+    ],
+    quizzes:[
+      {q:"Por que a Grécia Antiga nunca se unificou em um único país?",opts:["Por ordem do deus Zeus","Pelo relevo montanhoso que isolava as regiões","Porque os persas não permitiam"],ans:1,exp:"O relevo acidentado (montanhas e ilhas) dificultava a comunicação, favorecendo Cidades-Estado independentes."},
+      {q:"Sobre a Democracia Ateniense, é correto afirmar:",opts:["Era para todos: homens, mulheres e escravos.","Era uma Diarquia militarizada.","Era direta, mas excludente (só cidadãos homens nascidos lá)."],ans:2,exp:"A democracia ateniense era super restrita. Mulheres, escravos e estrangeiros estavam de fora."},
+      {q:"Como se chamava a classe de servos do Estado em Esparta?",opts:["Hilotas","Eupátridas","Metecos"],ans:0,exp:"Os Hilotas eram as populações subjugadas que sustentavam a economia agrária espartana."},
+      {q:"O que foi o Ostracismo em Atenas?",opts:["Uma festa religiosa","Expulsão/exílio de indivíduos perigosos à democracia","Um tribunal para libertar escravos"],ans:1,exp:"Se alguém fosse considerado ameaça de tirania, o povo votava para exilá-lo por 10 anos."},
+      {q:"A Cultura Helenística foi o resultado:",opts:["Da guerra entre Esparta e Atenas","Do monoteísmo grego","Da fusão da cultura grega com a cultura oriental (Alexandre o Grande)"],ans:2,exp:"Alexandre levou a cultura grega para o Egito e a Ásia, criando uma nova e rica cultura."}
+    ],
+    videos:[{title:"Atenas vs Esparta (Débora Aladim)",url:"https://www.youtube.com/results?search_query=debora+aladim+esparta+e+atenas"}]
+  },
+  {
+    id:3, title:"Mapeando o Mundo", emoji:"🧭", color:"#22c55e", bgColor:"rgba(34,197,94,0.12)",
+    desc:"Cartografia: O Geoide, Coordenadas e a Matemática das Escalas.",
+    theory:[
+      { title:"A Forma e as Coordenadas", html:`<ul><li><strong>Geoide:</strong> A Terra não é uma esfera perfeita — é achatada nos polos. Esse formato irregular chama-se <strong>Geoide</strong>.</li><li><strong>Latitude (Paralelos):</strong> Linhas horizontais. Principal: <strong>Equador</strong> (Norte/Sul).</li><li><strong>Longitude (Meridianos):</strong> Linhas verticais. Principal: <strong>Greenwich</strong> (Leste/Oeste).</li></ul>` },
+      { title:"Lendo o Mapa: Curvas de Nível", html:`<p><strong>Curvas de Nível</strong> representam o relevo em 3D num papel 2D.</p><ul><li>Linhas muito <strong>juntas</strong> = Ladeira íngreme.</li><li>Linhas <strong>afastadas</strong> = Terreno plano.</li></ul>` },
+      { title:"A Matemática das Escalas", html:`<p>A escala mostra o quanto o mapa foi reduzido. Ex: <strong>1:50.000</strong> = 1 cm no mapa vale 50.000 cm na realidade.</p><div class="formula-box"><strong>🔑 Fórmula de Ouro: D = d × E</strong><ul style="font-size:13px;padding-left:16px;margin-bottom:0"><li><strong>D</strong> = Distância Real (na rua)</li><li><strong>d</strong> = Distância Gráfica (no mapa)</li><li><strong>E</strong> = Escala (denominador)</li></ul><p class="formula-tip">⚠️ O resultado sai em cm. Para converter para km, corte 5 zeros (÷ 100.000).</p></div>` }
+    ],
+    quizzes:[
+      {q:"Como se chama o formato real e irregular do planeta Terra?",opts:["Plano","Esfera perfeita","Geoide"],ans:2,exp:"Devido às montanhas, depressões e achatamento nos polos, esse formato irregular é chamado de Geoide."},
+      {q:"A linha do Equador e o Meridiano de Greenwich definem, respectivamente:",opts:["Latitude e Longitude","Longitude e Latitude","Clima e Vegetação"],ans:0,exp:"O Equador corta na horizontal (Latitude: Norte/Sul). Greenwich corta na vertical (Longitude: Leste/Oeste)."},
+      {q:"Curvas de nível extremamente próximas num mapa topográfico indicam:",opts:["Uma planície alagada","Um terreno muito íngreme (escarpado)","O leito de um rio"],ans:1,exp:"Quanto mais juntas as curvas, mais rápido a altitude muda em pouco espaço — é uma grande ladeira."},
+      {q:"Distância de 3 cm no mapa, escala 1:1.000.000. Qual a distância real?",opts:["30 Km","300 Km","3.000 Km"],ans:0,exp:"D = 3 × 1.000.000 = 3.000.000 cm. Cortando 5 zeros para Km, sobra 30 Km."},
+      {q:"Qual a vantagem da Escala Gráfica sobre a Numérica?",opts:["Ela é colorida","Ela se ajusta quando o mapa é impresso em tamanho diferente","Ela não precisa de matemática"],ans:1,exp:"A reguinha gráfica estica ou encolhe junto com o mapa num xerox, mantendo a proporção correta."}
+    ],
+    videos:[{title:"Escalas Cartográficas Descomplicadas",url:"https://www.youtube.com/results?search_query=descomplica+escalas+cartograficas"}]
+  }
+];
+
+// ═══════════════════════════════════════════════
+// DATA — GAMES
+// ═══════════════════════════════════════════════
+const vfQuestions = [
+  {text:"A Mesopotâmia se desenvolveu entre os rios Tigre e Eufrates, o que favoreceu a agricultura.",correct:true,topic:"Mesopotâmia",explain:"Os rios garantiam água e fertilidade para o cultivo."},
+  {text:"Na sociedade mesopotâmica, os escravos ocupavam o topo da pirâmide social.",correct:false,topic:"Mesopotâmia",explain:"O topo era ocupado por reis e sacerdotes, não pelos escravos."},
+  {text:'O Código de Hamurábi é conhecido pela ideia de "olho por olho, dente por dente".',correct:true,topic:"Mesopotâmia",explain:"Ele estabelecia punições proporcionais ao crime cometido."},
+  {text:"O Egito depende do rio Nilo para a agricultura e a sobrevivência da população.",correct:true,topic:"Egito",explain:"As cheias do Nilo fertilizavam o solo com húmus, tornando a terra produtiva."},
+  {text:"No Egito Antigo, o faraó era considerado apenas um líder político, sem relação religiosa.",correct:false,topic:"Egito",explain:"O faraó era visto como um deus na Terra — era uma teocracia."},
+  {text:"Os egípcios acreditavam na vida após a morte, o que explica a construção das pirâmides.",correct:true,topic:"Egito",explain:"As pirâmides eram túmulos destinados a preservar o corpo para a vida eterna."},
+  {text:"Os hebreus foram responsáveis pelo desenvolvimento do monoteísmo.",correct:true,topic:"Hebreus",explain:"Eles defendiam a crença em um único Deus, o que os diferenciava dos demais povos."},
+  {text:"Os fenícios tinham uma economia baseada principalmente na agricultura.",correct:false,topic:"Fenícios",explain:"A base econômica fenícia era o comércio marítimo, não a agricultura."},
+  {text:"Os fenícios contribuíram para a história ao desenvolver um alfabeto fonético.",correct:true,topic:"Fenícios",explain:"Esse alfabeto de 22 sinais influenciou vários outros sistemas de escrita posteriores."},
+  {text:"O Império Persa se destacou por sua organização administrativa com divisão em satrapias.",correct:true,topic:"Persas",explain:"As satrapias eram províncias administrativas que facilitavam o controle do vasto império."}
+];
+
+const memoryPairs = [
+  {id:1,concept:"Mesopotâmia",definition:"Entre os rios Tigre e Eufrates"},
+  {id:2,concept:"Código de Hamurábi",definition:"Lei de Talião: punição proporcional"},
+  {id:3,concept:"Faraó",definition:"Rei-deus do Egito (Teocracia)"},
+  {id:4,concept:"Nilo",definition:"Rio que fertilizava o Egito"},
+  {id:5,concept:"Monoteísmo",definition:"Crença em um único Deus (Hebreus)"},
+  {id:6,concept:"Talassocracia",definition:"Poder baseado no mar (Fenícios)"},
+  {id:7,concept:"Satrapias",definition:"Províncias do Império Persa"},
+  {id:8,concept:"Candaces",definition:"Rainhas poderosas do Império de Cuxe"},
+  {id:9,concept:"Hilotas",definition:"Servos do Estado em Esparta"},
+  {id:10,concept:"Ostracismo",definition:"Exílio de 10 anos em Atenas"},
+  {id:11,concept:"Geoide",definition:"Formato real irregular da Terra"},
+  {id:12,concept:"Greenwich",definition:"Meridiano de referência (Longitude)"}
+];
+
+const orderPhases = [
+  {title:"Períodos da Grécia Antiga",emoji:"🏛️",elements:["Período Homérico","Período Arcaico","Período Clássico","Período Helenístico"],correct:["Período Homérico","Período Arcaico","Período Clássico","Período Helenístico"],explanation:"A história grega evolui do Homérico (primeiros gregos) até o Helenístico (após Alexandre o Grande)."},
+  {title:"Formas de Governo em Atenas",emoji:"⚖️",elements:["Democracia","Monarquia","Tirania","Aristocracia"],correct:["Monarquia","Aristocracia","Tirania","Democracia"],explanation:"Atenas passou da Monarquia → Aristocracia → Tirania → até chegar à Democracia."},
+  {title:"Evolução da Escrita",emoji:"✍️",elements:["Alfabeto Fonético (Fenícios)","Escrita Cuneiforme","Escrita Hieroglífica","Alfabetos modernos"],correct:["Escrita Cuneiforme","Escrita Hieroglífica","Alfabeto Fonético (Fenícios)","Alfabetos modernos"],explanation:"A escrita evoluiu de sistemas complexos (cuneiforme, hieróglifos) para formas mais simples como o alfabeto."},
+  {title:"Expansão do Império Persa",emoji:"🗺️",elements:["Divisão em satrapias","Conquista de territórios","Formação do império","Criação da Estrada Real"],correct:["Formação do império","Conquista de territórios","Divisão em satrapias","Criação da Estrada Real"],explanation:"Primeiro o império se forma, depois conquista territórios, divide em satrapias e organiza a infraestrutura."},
+  {title:"Trajetória dos Hebreus",emoji:"✡️",elements:["Êxodo","Monarquia (Davi e Salomão)","Período dos Patriarcas","Diáspora"],correct:["Período dos Patriarcas","Êxodo","Monarquia (Davi e Salomão)","Diáspora"],explanation:"A história hebraica vai dos patriarcas (Abraão) → saída do Egito → reino unificado → dispersão."}
+];
+
+const whoRounds = [
+  {clues:["Vivo às margens do rio Nilo","Sou considerado um deus na Terra","Governo o Egito com poder absoluto"],correct:"Faraó",options:["Faraó","Escriba","Sacerdote","Sátrapa"],explain:"O faraó concentrava poder político e religioso — era uma teocracia."},
+  {clues:["Fico entre os rios Tigre e Eufrates","Sou berço de várias civilizações","Minha agricultura depende das cheias dos rios"],correct:"Mesopotâmia",options:["Egito","Mesopotâmia","Fenícia","Pérsia"],explain:"A região fértil entre os dois rios favoreceu o surgimento das primeiras civilizações."},
+  {clues:["Criei leis escritas na pedra","Defendo punições proporcionais ao crime","Sou um famoso rei da Babilônia"],correct:"Hamurábi",options:["Nabucodonosor","Ciro","Hamurábi","Dario"],explain:"Hamurábi criou um dos primeiros códigos de leis da história, baseado na Lei de Talião."},
+  {clues:["Acredito em um único Deus","Minha história inclui o Êxodo do Egito","Guardei minha lei sagrada na Torá"],correct:"Hebreus",options:["Fenícios","Persas","Hebreus","Egípcios"],explain:"Os hebreus foram responsáveis pela consolidação do monoteísmo no mundo antigo."},
+  {clues:["Sou conhecido pelo comércio marítimo","Naveguei por todo o Mediterrâneo","Criei um alfabeto de 22 sinais"],correct:"Fenícios",options:["Gregos","Fenícios","Persas","Hebreus"],explain:"Os fenícios se destacaram pela navegação e pelo alfabeto fonético que influenciou o nosso."},
+  {clues:["Pratico a mumificação dos mortos","Acredito que o coração é pesado no Tribunal de Osíris","Construo pirâmides como túmulos sagrados"],correct:"Egípcios",options:["Hebreus","Egípcios","Mesopotâmicos","Persas"],explain:"A cultura egípcia valorizava profundamente a preservação do corpo para a vida após a morte."},
+  {clues:["Sou um sistema de escrita antigo","Fui usado na Mesopotâmia","Meus sinais têm formato de cunha gravados em argila"],correct:"Escrita Cuneiforme",options:["Hieróglifos","Alfabeto Fenício","Escrita Cuneiforme","Escrita Demótica"],explain:"A escrita cuneiforme foi uma das primeiras formas de registro escrito da história."},
+  {clues:["Sou uma cidade-estado grega","Tenho educação militar desde os 7 anos","Minha população inclui os Hilotas como servos"],correct:"Esparta",options:["Atenas","Esparta","Corinto","Tebas"],explain:"Esparta era famosa pelo seu militarismo, rigor educacional e pelo uso dos Hilotas como mão de obra."},
+  {clues:["Conquistei um império gigantesco","Espalhei a cultura grega pelo Oriente","Meu reinado deu início ao Período Helenístico"],correct:"Alexandre, o Grande",options:["Péricles","Alexandre, o Grande","Leônidas","Sólon"],explain:"As conquistas de Alexandre criaram a fusão entre cultura grega e oriental: o Helenismo."},
+  {clues:["Divido meu império em satrapias","Construí a famosa Estrada Real","Minha religião é o Zoroastrismo"],correct:"Dario I",options:["Ciro II","Dario I","Xerxes","Cambises"],explain:"Dario I foi o grande organizador do Império Persa, criando uma administração eficiente com as satrapias."}
+];
+
+// ═══════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════
+let state = {
+  xp: 0,
+  completed: [],
+  activeMod: null,
+  qIndex: 0,
+  answered: false,
+  // game states
+  vfIndex: 0, vfScore: 0, vfAnswered: false,
+  memCards: [], memFlipped: [], memMatched: 0, memTries: 0, memLocked: false,
+  orderPhase: -1, orderDragged: null,
+  whoIndex: 0, whoScore: 0, whoAnswered: false
+};
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo(0, 0);
+  if (screenId === 'hub') renderHub();
+  if (screenId === 'theory') renderTheory();
+}
+
+function syncXP() {
+  document.querySelectorAll('[id^="xp-display"]').forEach(el => el.textContent = state.xp + ' XP');
+}
+function addXP(n) { state.xp += n; syncXP(); }
+
+// ═══════════════════════════════════════════════
+// HUB
+// ═══════════════════════════════════════════════
+function renderHub() {
+  syncXP();
+  const done = state.completed.length, total = modules.length;
+  document.getElementById('progress-text').textContent = `${done} / ${total} módulos`;
+  document.getElementById('progress-fill').style.width = `${Math.round((done/total)*100)}%`;
+  const list = document.getElementById('modules-list');
+  list.innerHTML = '';
+  modules.forEach((mod, idx) => {
+    const isUnlocked = idx === 0 || state.completed.includes(modules[idx-1].id);
+    const isDone = state.completed.includes(mod.id);
+    const card = document.createElement('div');
+    card.className = 'module-card' + (isUnlocked ? '' : ' locked');
+    card.style.setProperty('--mod-color', mod.color);
+    card.innerHTML = `<div class="module-inner"><div class="module-icon" style="background:${mod.bgColor}">${mod.emoji}</div><div class="module-meta"><h3>${mod.title}</h3><p>${isUnlocked ? mod.desc : 'Complete o módulo anterior para desbloquear.'}</p></div>${isDone ? '<span class="module-check">✓</span>' : ''}</div>`;
+    if (isUnlocked) card.onclick = () => { state.activeMod = mod; goTo('theory'); };
+    list.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// THEORY
+// ═══════════════════════════════════════════════
+function renderTheory() {
+  const mod = state.activeMod;
+  document.getElementById('theory-title').textContent = mod.title;
+  document.getElementById('theory-subtitle').textContent = mod.title;
+  const icon = document.getElementById('theory-icon');
+  icon.textContent = mod.emoji; icon.style.background = mod.bgColor;
+  document.getElementById('btn-start-quiz').style.background = mod.color;
+  const container = document.getElementById('theory-accordions');
+  container.innerHTML = '';
+  mod.theory.forEach((sec, i) => {
+    const acc = document.createElement('div');
+    acc.className = 'accordion' + (i === 0 ? ' open' : '');
+    acc.innerHTML = `<button class="accordion-btn" onclick="toggleAccordion(this)"><span>${sec.title}</span><span class="accordion-chevron">▼</span></button><div class="accordion-body"><div class="accordion-inner">${sec.html}</div></div>`;
+    container.appendChild(acc);
+  });
+}
+function toggleAccordion(btn) { btn.closest('.accordion').classList.toggle('open'); }
+
+// ═══════════════════════════════════════════════
+// QUIZ (MÚLTIPLA ESCOLHA COM XP)
+// ═══════════════════════════════════════════════
+function startQuiz() { state.qIndex = 0; state.answered = false; goTo('quiz'); renderQuestion(); }
+function renderQuestion() {
+  const mod = state.activeMod, q = mod.quizzes[state.qIndex], total = mod.quizzes.length;
+  document.getElementById('quiz-count').textContent = `Desafio ${state.qIndex+1} de ${total}`;
+  document.getElementById('question-text').textContent = q.q;
+  const dots = document.getElementById('quiz-dots');
+  dots.innerHTML = '';
+  mod.quizzes.forEach((_,i) => { const d = document.createElement('div'); d.className = 'quiz-dot'+(i < state.qIndex?' done':'')+(i===state.qIndex?' active':''); d.style.width = i===state.qIndex?'20px':'8px'; dots.appendChild(d); });
+  const opts = document.getElementById('options-list');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, idx) => { const btn = document.createElement('button'); btn.className='option-btn'; btn.innerHTML=`<span>${opt}</span><span class="option-radio"></span>`; btn.onclick=()=>handleAnswer(idx); opts.appendChild(btn); });
+  document.getElementById('feedback-area').innerHTML = '';
+  document.getElementById('btn-next').style.display = 'none';
+  state.answered = false;
+}
+function handleAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  const mod = state.activeMod, q = mod.quizzes[state.qIndex], correct = idx === q.ans;
+  if (correct) addXP(50);
+  document.querySelectorAll('.option-btn').forEach((btn,i) => { btn.disabled=true; if(i===q.ans) btn.classList.add('correct'); else if(i===idx&&!correct){btn.classList.add('wrong','shake');} else btn.classList.add('faded'); });
+  document.getElementById('feedback-area').innerHTML = `<div class="feedback-box ${correct?'success':'fail'}"><span class="feedback-icon">${correct?'⭐':'💡'}</span><div><div class="feedback-title">${correct?'+50 XP Ganho!':'Quase lá!'}</div><div class="feedback-text">${q.exp}</div></div></div>`;
+  const nb = document.getElementById('btn-next'); nb.style.display='block'; nb.style.background=mod.color; nb.textContent = state.qIndex < mod.quizzes.length-1 ? 'Próxima Questão →' : 'Finalizar Treino';
+}
+function nextQuestion() {
+  if (state.qIndex < state.activeMod.quizzes.length-1) { state.qIndex++; renderQuestion(); }
+  else {
+    if (!state.completed.includes(state.activeMod.id)) state.completed.push(state.activeMod.id);
+    renderComplete(); goTo('complete');
+  }
+}
+function renderComplete() {
+  const mod = state.activeMod, vc = document.getElementById('video-card'), vl = document.getElementById('video-links');
+  if (mod.videos && mod.videos.length > 0) { vc.style.display='block'; vl.innerHTML=mod.videos.map(v=>`<a class="video-link" href="${v.url}" target="_blank" rel="noopener noreferrer"><span>${v.title}</span><span>›</span></a>`).join(''); }
+  else vc.style.display='none';
+}
+
+// ═══════════════════════════════════════════════
+// SIMULATOR
+// ═══════════════════════════════════════════════
+function calcSim() {
+  const d = parseFloat(document.getElementById('sim-d').value), e = parseFloat(document.getElementById('sim-e').value), result = document.getElementById('sim-result');
+  if (!d || !e || isNaN(d) || isNaN(e)) { result.style.display='none'; return; }
+  const cm = d*e, km = cm/100000;
+  document.getElementById('sim-steps').innerHTML = `<span>1. D = ${d} × ${e.toLocaleString('pt-BR')}</span><span>2. D = ${cm.toLocaleString('pt-BR')} cm</span><span class="step-highlight">3. Convertendo cm → km (÷ 100.000)...</span>`;
+  document.getElementById('sim-answer-val').textContent = (km%1===0 ? km.toLocaleString('pt-BR') : km.toFixed(3).replace('.',',')) + ' km';
+  result.style.display='block';
+}
+
+// ═══════════════════════════════════════════════
+// GAME 1 — VERDADEIRO OU FALSO
+// ═══════════════════════════════════════════════
+function initVF() { state.vfIndex=0; state.vfScore=0; state.vfAnswered=false; renderVF(); }
+function renderVF() {
+  const c = document.getElementById('vf-content');
+  if (state.vfIndex >= vfQuestions.length) {
+    const pct = Math.round((state.vfScore/vfQuestions.length)*100);
+    const emoji = pct>=80?'🏆':pct>=50?'👍':'📚';
+    c.innerHTML = `<div class="vf-score" style="margin-top:16px"><div style="font-size:40px">${emoji}</div><div class="vf-score-num" style="color:${pct>=80?'#4ade80':pct>=50?'var(--yellow)':'#f87171'}">${state.vfScore}/${vfQuestions.length}</div><div class="vf-score-label">acertos (${pct}%)</div><p style="font-size:13px;color:var(--text2);margin:16px 0 20px;line-height:1.6">${pct>=80?'Excelente! Você domina esse conteúdo.':pct>=50?'Bom! Revise o que errou e tente de novo.':'Não desanime! Volte para o resumo e tente novamente.'}</p><button class="btn-primary" style="max-width:100%;margin-top:4px" onclick="initVF()">Jogar Novamente</button></div>`;
+    return;
+  }
+  const q = vfQuestions[state.vfIndex];
+  c.innerHTML = `
+    <div style="margin-top:16px">
+      <div class="quiz-progress"><span style="font-size:13px;color:var(--text2)">Questão ${state.vfIndex+1} de ${vfQuestions.length}</span><div class="quiz-dots">${vfQuestions.map((_,i)=>`<div class="quiz-dot${i<state.vfIndex?' done':''}${i===state.vfIndex?' active':''}" style="width:${i===state.vfIndex?'20px':'8px'}"></div>`).join('')}</div></div>
+      <div class="vf-statement"><div class="vf-topic">${q.topic}</div>${q.text}</div>
+      <div class="vf-btns">
+        <button class="vf-btn true-btn" onclick="answerVF(true)" id="vf-true">✓ Verdadeiro</button>
+        <button class="vf-btn false-btn" onclick="answerVF(false)" id="vf-false">✗ Falso</button>
+      </div>
+      <div id="vf-feedback"></div>
+    </div>`;
+}
+function answerVF(userAns) {
+  if (state.vfAnswered) return;
+  state.vfAnswered = true;
+  const q = vfQuestions[state.vfIndex], correct = userAns === q.correct;
+  if (correct) { state.vfScore++; addXP(30); }
+  document.getElementById('vf-true').disabled = true;
+  document.getElementById('vf-false').disabled = true;
+  document.getElementById('vf-true').style.opacity = userAns===true ? '1' : '0.3';
+  document.getElementById('vf-false').style.opacity = userAns===false ? '1' : '0.3';
+  const correctLabel = q.correct ? 'Verdadeira' : 'Falsa';
+  const fb = document.getElementById('vf-feedback');
+  fb.innerHTML = `<div class="feedback-box ${correct?'success':'fail'} slide-up"><span class="feedback-icon">${correct?'⭐':'💡'}</span><div><div class="feedback-title">${correct?'+30 XP! Correto!':'A afirmação é '+correctLabel+'.'}</div><div class="feedback-text">${q.explain}</div></div></div><button class="btn-next" style="background:${correct?'#16a34a':'#ea580c'}" onclick="nextVF()">${state.vfIndex<vfQuestions.length-1?'Próxima →':'Ver Resultado'}</button>`;
+}
+function nextVF() { state.vfIndex++; state.vfAnswered=false; renderVF(); }
+
+// ═══════════════════════════════════════════════
+// GAME 2 — MEMÓRIA
+// ═══════════════════════════════════════════════
+function initMemory() {
+  state.memFlipped=[]; state.memMatched=0; state.memTries=0; state.memLocked=false;
+  const cards = [];
+  memoryPairs.forEach(p => { cards.push({pairId:p.id,text:p.concept,type:'concept'}); cards.push({pairId:p.id,text:p.definition,type:'def'}); });
+  state.memCards = cards.sort(()=>Math.random()-0.5);
+  renderMemory();
+}
+function renderMemory() {
+  const c = document.getElementById('memory-content');
+  c.innerHTML = `<div class="memory-stats"><div class="memory-stat"><div class="memory-stat-num">${state.memMatched}</div><div class="memory-stat-label">Pares encontrados</div></div><div class="memory-stat"><div class="memory-stat-num">${state.memTries}</div><div class="memory-stat-label">Tentativas</div></div><div class="memory-stat"><div class="memory-stat-num">${memoryPairs.length}</div><div class="memory-stat-label">Total de pares</div></div></div><div class="memory-grid" id="mem-grid"></div>`;
+  const grid = document.getElementById('mem-grid');
+  state.memCards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'mem-card'; el.dataset.index = i;
+    el.innerHTML = `<div class="mem-card-inner"><div class="mem-card-front">🏺</div><div class="mem-card-back ${card.type==='concept'?'concept':''}">${card.text}</div></div>`;
+    el.onclick = () => flipMemCard(i);
+    grid.appendChild(el);
+  });
+}
+function flipMemCard(i) {
+  if (state.memLocked) return;
+  const el = document.querySelector(`[data-index="${i}"]`);
+  if (!el || el.classList.contains('matched') || el.classList.contains('flipped')) return;
+  el.classList.add('flipped');
+  state.memFlipped.push(i);
+  if (state.memFlipped.length === 2) {
+    state.memTries++;
+    state.memLocked = true;
+    updateMemStats();
+    const [a,b] = state.memFlipped;
+    if (state.memCards[a].pairId === state.memCards[b].pairId) {
+      document.querySelector(`[data-index="${a}"]`).classList.add('matched');
+      document.querySelector(`[data-index="${b}"]`).classList.add('matched');
+      state.memMatched++;
+      addXP(40);
+      state.memFlipped=[]; state.memLocked=false;
+      updateMemStats();
+      if (state.memMatched === memoryPairs.length) setTimeout(memWin, 400);
+    } else {
+      setTimeout(() => {
+        document.querySelector(`[data-index="${a}"]`).classList.remove('flipped');
+        document.querySelector(`[data-index="${b}"]`).classList.remove('flipped');
+        state.memFlipped=[]; state.memLocked=false;
+      }, 900);
+    }
+  }
+}
+function updateMemStats() {
+  const nums = document.querySelectorAll('.memory-stat-num');
+  if (nums[0]) nums[0].textContent = state.memMatched;
+  if (nums[1]) nums[1].textContent = state.memTries;
+}
+function memWin() {
+  const c = document.getElementById('memory-content');
+  const pct = Math.round((memoryPairs.length/state.memTries)*100);
+  c.innerHTML += `<div style="margin-top:20px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;animation:pop 0.4s ease"><div style="font-size:40px">🎉</div><div style="font-family:var(--font-display);font-size:22px;font-weight:800;margin:10px 0 4px">Parabéns!</div><p style="font-size:13px;color:var(--text2);margin-bottom:16px">Todos os pares em ${state.memTries} tentativas!</p><button class="btn-primary" style="max-width:100%" onclick="initMemory()">Jogar Novamente</button></div>`;
+}
+
+// ═══════════════════════════════════════════════
+// GAME 3 — ORDEM CRONOLÓGICA
+// ═══════════════════════════════════════════════
+function initOrder() { state.orderPhase=-1; renderOrderHub(); }
+function orderBack() { if(state.orderPhase===-1) goTo('games-hub'); else { state.orderPhase=-1; renderOrderHub(); } }
+function renderOrderHub() {
+  document.getElementById('order-title').textContent = 'Ordem Cronológica';
+  const c = document.getElementById('order-content');
+  c.innerHTML = `<p style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6">Escolha uma fase e coloque os eventos na ordem cronológica correta.</p>`;
+  orderPhases.forEach((ph,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'order-phase-btn';
+    btn.innerHTML = `<span class="phase-emoji">${ph.emoji}</span><span>${ph.title}</span>`;
+    btn.onclick = () => startOrderPhase(i);
+    c.appendChild(btn);
+  });
+}
+function startOrderPhase(idx) {
+  state.orderPhase = idx;
+  document.getElementById('order-title').textContent = orderPhases[idx].title;
+  renderOrderGame();
+}
+function renderOrderGame() {
+  const ph = orderPhases[state.orderPhase];
+  const shuffled = [...ph.elements].sort(()=>Math.random()-0.5);
+  const c = document.getElementById('order-content');
+  c.innerHTML = `
+    <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Arraste os itens para as posições corretas (1→4)</p>
+    <div id="drop-container">
+      ${[0,1,2,3].map(i=>`<div class="drop-zone" data-pos="${i}" id="dz-${i}"><span class="drop-num">${i+1}</span><span class="drop-placeholder">Arraste aqui</span></div>`).join('')}
+    </div>
+    <div class="drag-pool" id="drag-pool">
+      ${shuffled.map(name=>`<div class="drag-item" data-name="${name}" draggable="true">${name}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn-quiz" style="background:var(--accent)" onclick="checkOrder()">✓ Verificar</button>
+      <button class="btn-quiz" style="background:var(--surface2);color:var(--text2)" onclick="renderOrderGame()">↺ Embaralhar</button>
+    </div>
+    <div id="order-feedback" style="margin-top:16px"></div>`;
+  setupDragDrop();
+}
+function setupDragDrop() {
+  let dragSrc = null;
+  document.querySelectorAll('.drag-item').forEach(el => {
+    el.addEventListener('dragstart', e => { dragSrc=el; el.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    // Touch
+    el.addEventListener('touchstart', onTouchStartOrder, {passive:false});
+    el.addEventListener('touchmove', onTouchMoveOrder, {passive:false});
+    el.addEventListener('touchend', onTouchEndOrder);
+  });
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); dropToZone(zone, dragSrc); dragSrc=null; });
+    zone.addEventListener('click', () => returnFromZone(zone));
+  });
+}
+let touchDragEl = null, touchOffX = 0, touchOffY = 0, touchClone = null;
+function onTouchStartOrder(e) {
+  e.preventDefault();
+  touchDragEl = e.currentTarget;
+  const t = e.touches[0], rect = touchDragEl.getBoundingClientRect();
+  touchOffX = t.clientX - rect.left; touchOffY = t.clientY - rect.top;
+  touchClone = touchDragEl.cloneNode(true);
+  touchClone.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;opacity:0.8;pointer-events:none;z-index:999;background:var(--accent);color:white;border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;`;
+  document.body.appendChild(touchClone);
+  touchDragEl.style.opacity = '0.3';
+}
+function onTouchMoveOrder(e) {
+  e.preventDefault();
+  if (!touchClone) return;
+  const t = e.touches[0];
+  touchClone.style.left = (t.clientX - touchOffX) + 'px';
+  touchClone.style.top = (t.clientY - touchOffY) + 'px';
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  const under = document.elementFromPoint(t.clientX, t.clientY);
+  const zone = under?.closest?.('.drop-zone');
+  if (zone) zone.classList.add('drag-over');
+}
+function onTouchEndOrder(e) {
+  if (!touchDragEl || !touchClone) return;
+  touchDragEl.style.opacity = '1';
+  const t = e.changedTouches[0];
+  const under = document.elementFromPoint(t.clientX, t.clientY);
+  const zone = under?.closest?.('.drop-zone');
+  document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+  if (zone) dropToZone(zone, touchDragEl);
+  touchClone.remove(); touchClone=null; touchDragEl=null;
+}
+function dropToZone(zone, item) {
+  if (!item) return;
+  const existing = zone.querySelector('.drag-item');
+  if (existing) document.getElementById('drag-pool').appendChild(existing);
+  zone.querySelector('.drop-placeholder').style.display='none';
+  zone.appendChild(item); zone.classList.add('has-item');
+}
+function returnFromZone(zone) {
+  const item = zone.querySelector('.drag-item');
+  if (!item) return;
+  document.getElementById('drag-pool').appendChild(item);
+  zone.classList.remove('has-item');
+  zone.querySelector('.drop-placeholder').style.display='';
+}
+function checkOrder() {
+  const ph = orderPhases[state.orderPhase];
+  const userOrder = [0,1,2,3].map(i => { const item = document.querySelector(`#dz-${i} .drag-item`); return item ? item.dataset.name : ''; });
+  if (userOrder.some(v=>!v)) { document.getElementById('order-feedback').innerHTML=`<div class="feedback-box fail"><span class="feedback-icon">⚠️</span><div><div class="feedback-title">Preencha todas as posições!</div></div></div>`; return; }
+  const isCorrect = userOrder.every((v,i) => v===ph.correct[i]);
+  const fb = document.getElementById('order-feedback');
+  if (isCorrect) {
+    addXP(80);
+    fb.innerHTML = `<div class="order-feedback"><div style="font-size:32px">✅</div><div style="font-family:var(--font-display);font-size:18px;font-weight:800;color:#4ade80;margin:8px 0">Ordem correta! +80 XP</div><p style="font-size:13px;color:var(--text2)">${ph.explanation}</p><button class="btn-primary" style="max-width:100%;margin-top:16px" onclick="renderOrderHub()">Escolher outra fase</button></div>`;
+  } else {
+    fb.innerHTML = `<div class="order-feedback"><div style="font-size:32px">❌</div><div style="font-family:var(--font-display);font-size:18px;font-weight:800;color:#f87171;margin:8px 0">Ordem incorreta.</div><div class="order-correct-list">${ph.correct.map((c,i)=>`<div class="order-correct-item"><strong>${i+1}.</strong>${c}</div>`).join('')}</div><p style="font-size:12px;color:var(--text2);margin-top:8px">💬 ${ph.explanation}</p><button class="btn-quiz" style="background:var(--accent);margin-top:16px" onclick="renderOrderGame()">Tentar Novamente</button></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// GAME 4 — QUEM SOU EU
+// ═══════════════════════════════════════════════
+function initWho() { state.whoIndex=0; state.whoScore=0; state.whoAnswered=false; renderWho(); }
+function renderWho() {
+  const c = document.getElementById('who-content');
+  if (state.whoIndex >= whoRounds.length) {
+    const pct = Math.round((state.whoScore/whoRounds.length)*100);
+    c.innerHTML = `<div style="text-align:center;padding:24px 0"><div style="font-size:44px">${pct>=80?'🏆':pct>=50?'👍':'📚'}</div><div style="font-family:var(--font-display);font-size:28px;font-weight:800;margin:12px 0 4px">${state.whoScore}/${whoRounds.length}</div><p style="font-size:14px;color:var(--text2);margin-bottom:24px">${pct>=80?'Excelente! Você conhece bem os povos antigos!':pct>=50?'Bom! Continue revisando.':'Volte para os resumos e tente novamente!'}</p><button class="btn-primary" style="max-width:100%" onclick="initWho()">Jogar Novamente</button></div>`;
+    return;
+  }
+  const r = whoRounds[state.whoIndex];
+  const shuffled = [...r.options].sort(()=>Math.random()-0.5);
+  c.innerHTML = `
+    <div style="margin-top:16px">
+      <div class="quiz-progress"><span style="font-size:13px;color:var(--text2)">Rodada ${state.whoIndex+1} de ${whoRounds.length}</span><div style="font-size:13px;color:var(--text2)">✅ ${state.whoScore}</div></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:14px">🔍 Quem sou eu?</div>
+        ${r.clues.map((cl,i)=>`<div class="clue-card" style="animation-delay:${i*0.1}s"><span class="clue-bullet">💡</span><span class="clue-text">${cl}</span></div>`).join('')}
+      </div>
+      <div class="who-opts" id="who-opts">
+        ${shuffled.map(opt=>`<button class="who-opt" onclick="answerWho(this,'${opt.replace(/'/g,"\\'")}')">${opt}</button>`).join('')}
+      </div>
+      <div id="who-feedback" style="margin-top:14px"></div>
+    </div>`;
+}
+function answerWho(btn, selected) {
+  if (state.whoAnswered) return;
+  state.whoAnswered = true;
+  const r = whoRounds[state.whoIndex], correct = selected===r.correct;
+  if (correct) { state.whoScore++; addXP(50); }
+  document.querySelectorAll('.who-opt').forEach(b => {
+    b.disabled=true;
+    if(b.textContent.trim()===r.correct) b.classList.add('correct');
+    else if(b===btn&&!correct) b.classList.add('wrong');
+    else b.classList.add('faded');
+  });
+  const fb = document.getElementById('who-feedback');
+  fb.innerHTML = `<div class="feedback-box ${correct?'success':'fail'} slide-up"><span class="feedback-icon">${correct?'⭐':'💡'}</span><div><div class="feedback-title">${correct?'+50 XP! A resposta é: '+r.correct:'A resposta correta é: '+r.correct}</div><div class="feedback-text">${r.explain}</div></div></div><button class="btn-next" style="background:${correct?'#16a34a':'#7c5cfc'}" onclick="nextWho()">${state.whoIndex<whoRounds.length-1?'Próxima Pista →':'Ver Resultado'}</button>`;
+}
+function nextWho() { state.whoIndex++; state.whoAnswered=false; renderWho(); }
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderHub();
+</script>
+</body>
+</html>
